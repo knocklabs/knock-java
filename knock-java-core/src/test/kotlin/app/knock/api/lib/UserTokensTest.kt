@@ -220,7 +220,7 @@ internal class UserTokensTest {
                     .addGrant(
                         UserTokens.buildUserTokenGrant(
                             TokenEntity.ofUser("user-1"),
-                            listOf(Grant.USER_MESSAGE_READ),
+                            listOf(Grant.USER_MESSAGE_READ, Grant.USER_MESSAGE_UPDATE),
                         )
                     )
                     .build(),
@@ -228,7 +228,7 @@ internal class UserTokensTest {
 
         assertThat(payload(token)["grants"].toString())
             .isEqualTo(
-                """{"https://api.knock.app/v1/objects/${'$'}tenants/acme":{"slack/channels_write":[],"ms_teams/channels_write":[]},"https://api.knock.app/v1/users/user-1":{"user/message_read":[]}}"""
+                """{"https://api.knock.app/v1/objects/${'$'}tenants/acme":{"slack/channels_write":[],"ms_teams/channels_write":[]},"https://api.knock.app/v1/users/user-1":{"user/message_read":[],"user/message_update":[]}}"""
             )
     }
 

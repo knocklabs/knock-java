@@ -11,7 +11,8 @@ enum class Grant(val value: String) {
     CHANNEL_DATA_READ("channel_data/read"),
     CHANNEL_DATA_WRITE("channel_data/write"),
     USER_FEED_READ("user/feed_read"),
-    USER_MESSAGE_READ("user/message_read");
+    USER_MESSAGE_READ("user/message_read"),
+    USER_MESSAGE_UPDATE("user/message_update");
 
     override fun toString() = value
 }
