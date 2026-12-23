@@ -19,6 +19,13 @@ fi
 
 echo "==> Starting mock server with URL ${URL}"
 
+# Download the spec first because Prism can't fetch URLs on Node 24 and later
+if [[ "$URL" == http* ]]; then
+  SPEC_FILE="$(mktemp)"
+  curl --fail --silent --show-error --location --retry 3 --output "$SPEC_FILE" "$URL"
+  URL="$SPEC_FILE"
+fi
+
 # Run prism mock on the given spec
 if [ "$1" == "--daemon" ]; then
   npm exec --package=@stainless-api/prism-cli@5.8.5 -- prism mock "$URL" &> .prism.log &

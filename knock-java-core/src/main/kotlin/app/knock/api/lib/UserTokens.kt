@@ -20,6 +20,8 @@ private constructor(
     private val signingKey: String?,
     private val expiresInSeconds: Long,
     private val grants: List<TokenGrant>?,
+    private val grantsVersion: Int?,
+    private val explicitGrants: Boolean,
     private val shouldGenerateJti: Boolean,
 ) {
 
@@ -34,12 +36,27 @@ private constructor(
 
     fun grants(): Optional<List<TokenGrant>> = Optional.ofNullable(grants)
 
+    /**
+     * The version of the grant rules that Knock applies to the token. On version 2, connecting and
+     * disconnecting Slack or Microsoft Teams requires [Grant.SLACK_CHANNELS_WRITE] or
+     * [Grant.MS_TEAMS_CHANNELS_WRITE]. When empty, Knock uses its default version.
+     */
+    fun grantsVersion(): Optional<Int> = Optional.ofNullable(grantsVersion)
+
+    /**
+     * Whether to limit the token to the access listed in [grants]. Otherwise, the token can access
+     * everything that belongs to the user. Defaults to false.
+     */
+    fun explicitGrants(): Boolean = explicitGrants
+
     /** Whether to include a random JWT ID (`jti`) claim. Defaults to false. */
     fun shouldGenerateJti(): Boolean = shouldGenerateJti
 
     fun toBuilder() = Builder().from(this)
 
     companion object {
+
+        private val SUPPORTED_GRANTS_VERSIONS = 1..2
 
         @JvmStatic fun none(): SignUserTokenOptions = builder().build()
 
@@ -53,6 +70,8 @@ private constructor(
         private var signingKey: String? = null
         private var expiresInSeconds: Long = 60 * 60
         private var grants: MutableList<TokenGrant>? = null
+        private var grantsVersion: Int? = null
+        private var explicitGrants: Boolean = false
         private var shouldGenerateJti: Boolean = false
 
         @JvmSynthetic
@@ -60,6 +79,8 @@ private constructor(
             signingKey = signUserTokenOptions.signingKey
             expiresInSeconds = signUserTokenOptions.expiresInSeconds
             grants = signUserTokenOptions.grants?.toMutableList()
+            grantsVersion = signUserTokenOptions.grantsVersion
+            explicitGrants = signUserTokenOptions.explicitGrants
             shouldGenerateJti = signUserTokenOptions.shouldGenerateJti
         }
 
@@ -84,6 +105,26 @@ private constructor(
             grants = (grants ?: mutableListOf()).apply { add(grant) }
         }
 
+        /**
+         * The version of the grant rules that Knock applies to the token. On version 2, connecting
+         * and disconnecting Slack or Microsoft Teams requires [Grant.SLACK_CHANNELS_WRITE] or
+         * [Grant.MS_TEAMS_CHANNELS_WRITE]. When unset, Knock uses its default version.
+         *
+         * @throws IllegalArgumentException if the version isn't 1 or 2.
+         */
+        fun grantsVersion(grantsVersion: Int?) = apply {
+            require(grantsVersion == null || grantsVersion in SUPPORTED_GRANTS_VERSIONS) {
+                "Unsupported grants version: $grantsVersion. Must be 1 or 2."
+            }
+            this.grantsVersion = grantsVersion
+        }
+
+        /**
+         * Whether to limit the token to the access listed in [grants]. Otherwise, the token can
+         * access everything that belongs to the user. Defaults to false.
+         */
+        fun explicitGrants(explicitGrants: Boolean) = apply { this.explicitGrants = explicitGrants }
+
         /** Whether to include a random JWT ID (`jti`) claim. Defaults to false. */
         fun shouldGenerateJti(shouldGenerateJti: Boolean) = apply {
             this.shouldGenerateJti = shouldGenerateJti
@@ -99,6 +140,8 @@ private constructor(
                 signingKey,
                 expiresInSeconds,
                 grants?.toImmutable(),
+                grantsVersion,
+                explicitGrants,
                 shouldGenerateJti,
             )
     }
@@ -108,13 +151,13 @@ private constructor(
             return true
         }
 
-        return /* spotless:off */ other is SignUserTokenOptions && signingKey == other.signingKey && expiresInSeconds == other.expiresInSeconds && grants == other.grants && shouldGenerateJti == other.shouldGenerateJti /* spotless:on */
+        return /* spotless:off */ other is SignUserTokenOptions && signingKey == other.signingKey && expiresInSeconds == other.expiresInSeconds && grants == other.grants && grantsVersion == other.grantsVersion && explicitGrants == other.explicitGrants && shouldGenerateJti == other.shouldGenerateJti /* spotless:on */
     }
 
-    override fun hashCode(): Int = /* spotless:off */ Objects.hash(signingKey, expiresInSeconds, grants, shouldGenerateJti) /* spotless:on */
+    override fun hashCode(): Int = /* spotless:off */ Objects.hash(signingKey, expiresInSeconds, grants, grantsVersion, explicitGrants, shouldGenerateJti) /* spotless:on */
 
     override fun toString() =
-        "SignUserTokenOptions{signingKey=${if (signingKey == null) "null" else "***"}, expiresInSeconds=$expiresInSeconds, grants=$grants, shouldGenerateJti=$shouldGenerateJti}"
+        "SignUserTokenOptions{signingKey=${if (signingKey == null) "null" else "***"}, expiresInSeconds=$expiresInSeconds, grants=$grants, grantsVersion=$grantsVersion, explicitGrants=$explicitGrants, shouldGenerateJti=$shouldGenerateJti}"
 }
 
 /**
@@ -178,6 +221,10 @@ object UserTokens {
         val header = linkedMapOf("alg" to "RS256", "typ" to "JWT")
         val payload = linkedMapOf<String, Any>("sub" to userId)
         options.grants().ifPresent { payload["grants"] = prepareGrants(it) }
+        options.grantsVersion().ifPresent { payload["grants_version"] = it }
+        if (options.explicitGrants()) {
+            payload["explicit_grants"] = true
+        }
         payload["iat"] = now
         payload["exp"] = now + options.expiresInSeconds()
         if (options.shouldGenerateJti()) {
