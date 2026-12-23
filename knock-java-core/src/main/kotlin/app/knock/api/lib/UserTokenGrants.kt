@@ -5,10 +5,13 @@ import java.util.Objects
 /** A permission that a user token can be granted on a [TokenEntity]. */
 enum class Grant(val value: String) {
     SLACK_CHANNELS_READ("slack/channels_read"),
+    SLACK_CHANNELS_WRITE("slack/channels_write"),
     MS_TEAMS_CHANNELS_READ("ms_teams/channels_read"),
+    MS_TEAMS_CHANNELS_WRITE("ms_teams/channels_write"),
     CHANNEL_DATA_READ("channel_data/read"),
     CHANNEL_DATA_WRITE("channel_data/write"),
-    USER_FEED_READ("user/feed_read");
+    USER_FEED_READ("user/feed_read"),
+    USER_MESSAGE_READ("user/message_read");
 
     override fun toString() = value
 }

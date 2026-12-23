@@ -205,6 +205,77 @@ internal class UserTokensTest {
     }
 
     @Test
+    fun signUserTokenWithWriteAndMessageGrants() {
+        val token =
+            sign(
+                "user-1",
+                SignUserTokenOptions.builder()
+                    .signingKey(PEM)
+                    .addGrant(
+                        UserTokens.buildUserTokenGrant(
+                            TokenEntity.ofTenant("acme"),
+                            listOf(Grant.SLACK_CHANNELS_WRITE, Grant.MS_TEAMS_CHANNELS_WRITE),
+                        )
+                    )
+                    .addGrant(
+                        UserTokens.buildUserTokenGrant(
+                            TokenEntity.ofUser("user-1"),
+                            listOf(Grant.USER_MESSAGE_READ),
+                        )
+                    )
+                    .build(),
+            )
+
+        assertThat(payload(token)["grants"].toString())
+            .isEqualTo(
+                """{"https://api.knock.app/v1/objects/${'$'}tenants/acme":{"slack/channels_write":[],"ms_teams/channels_write":[]},"https://api.knock.app/v1/users/user-1":{"user/message_read":[]}}"""
+            )
+    }
+
+    @Test
+    fun signUserTokenWithGrantsVersion() {
+        for (version in 1..2) {
+            val options =
+                SignUserTokenOptions.builder().signingKey(PEM).grantsVersion(version).build()
+
+            val claim = payload(sign("user-1", options))["grants_version"]
+
+            assertThat(claim.isInt).isTrue()
+            assertThat(claim.asInt()).isEqualTo(version)
+        }
+    }
+
+    @Test
+    fun grantsVersionRejectsUnsupportedVersions() {
+        for (version in listOf(0, 3)) {
+            assertThatThrownBy { SignUserTokenOptions.builder().grantsVersion(version) }
+                .isInstanceOf(IllegalArgumentException::class.java)
+                .hasMessage("Unsupported grants version: $version. Must be 1 or 2.")
+        }
+    }
+
+    @Test
+    fun signUserTokenWithExplicitGrants() {
+        val options = SignUserTokenOptions.builder().signingKey(PEM).explicitGrants(true).build()
+
+        assertThat(payload(sign("user-1", options))["explicit_grants"].asBoolean()).isTrue()
+    }
+
+    @Test
+    fun optionsToBuilderKeepsGrantSettings() {
+        val options =
+            SignUserTokenOptions.builder()
+                .signingKey(PEM)
+                .grantsVersion(2)
+                .explicitGrants(true)
+                .build()
+
+        assertThat(options.toBuilder().build()).isEqualTo(options)
+        assertThat(options.toBuilder().grantsVersion(1).build()).isNotEqualTo(options)
+        assertThat(options.toBuilder().explicitGrants(false).build()).isNotEqualTo(options)
+    }
+
+    @Test
     fun optionsToStringRedactsSigningKey() {
         assertThat(SignUserTokenOptions.builder().signingKey(PEM).build().toString())
             .doesNotContain("BEGIN")

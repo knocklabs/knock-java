@@ -54,8 +54,11 @@ public final class Main {
             String token = UserTokens.signUserToken(
                     userId,
                     SignUserTokenOptions.builder()
+                            .grantsVersion(2)
                             .addGrant(UserTokens.buildUserTokenGrant(
                                     TokenEntity.ofUser(userId), List.of(Grant.USER_FEED_READ)))
+                            .addGrant(UserTokens.buildUserTokenGrant(
+                                    TokenEntity.ofTenant("jurassic-park"), List.of(Grant.SLACK_CHANNELS_WRITE)))
                             .build());
             System.out.println("Signed user token for " + userId + " (" + token.length() + " chars)");
         }

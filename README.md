@@ -297,9 +297,25 @@ String scopedToken = UserTokens.signUserToken(
     SignUserTokenOptions.builder()
         .signingKey(System.getenv("MY_SIGNING_KEY"))
         .expiresInSeconds(600)
+        // On version 2, connecting and disconnecting Slack or Microsoft Teams needs a write grant
+        .grantsVersion(2)
         .addGrant(UserTokens.buildUserTokenGrant(
             TokenEntity.ofTenant("jurassic-park"),
-            Arrays.asList(Grant.SLACK_CHANNELS_READ, Grant.CHANNEL_DATA_READ)))
+            Arrays.asList(Grant.SLACK_CHANNELS_WRITE)))
+        .addGrant(UserTokens.buildUserTokenGrant(
+            TokenEntity.ofObject("videos", "dinosaurs-loose"),
+            Arrays.asList(Grant.CHANNEL_DATA_READ, Grant.CHANNEL_DATA_WRITE)))
+        .build());
+
+// By default, a token can access everything that belongs to its user. Set `explicitGrants` to
+// limit it to the grants you list
+String limitedToken = UserTokens.signUserToken(
+    "dnedry",
+    SignUserTokenOptions.builder()
+        .explicitGrants(true)
+        .addGrant(UserTokens.buildUserTokenGrant(
+            TokenEntity.ofUser("dnedry"),
+            Arrays.asList(Grant.USER_FEED_READ, Grant.USER_MESSAGE_READ)))
         .build());
 ```
 
