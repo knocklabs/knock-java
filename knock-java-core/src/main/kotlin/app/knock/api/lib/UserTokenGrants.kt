@@ -11,10 +11,10 @@ enum class Grant(val value: String) {
     CHANNEL_DATA_READ("channel_data/read"),
     CHANNEL_DATA_WRITE("channel_data/write"),
     USER_FEED_READ("user/feed_read"),
-    MESSAGES_READ("messages/read"),
-    MESSAGES_UPDATE("messages/update"),
+    MESSAGE_READ("message/read"),
+    MESSAGE_UPDATE("message/update"),
     PREFERENCE_CENTER_READ("preference_center/read"),
-    SCHEDULES_READ("schedules/read");
+    SCHEDULE_READ("schedule/read");
 
     override fun toString() = value
 }
