@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.1.0 (2026-12-23)
+
+Full Changelog: [v2.0.0...v2.1.0](https://github.com/knocklabs/knock-java/compare/v2.0.0...v2.1.0)
+
+### Features
+
+* **PLA-4444:** support grants version 2 and new user token grants ([#45](https://github.com/knocklabs/knock-java/issues/45)) ([6683f51](https://github.com/knocklabs/knock-java/commit/6683f51c21d81f8f68202f9a6de2c8c54a2dd44a))
+
 ## 2.0.0 (2026-09-30)
 
 Full Changelog: [v1.0.0...v2.0.0](https://github.com/knocklabs/knock-java/compare/v1.0.0...v2.0.0)
