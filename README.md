@@ -315,7 +315,7 @@ String limitedToken = UserTokens.signUserToken(
         .explicitGrants(true)
         .addGrant(UserTokens.buildUserTokenGrant(
             TokenEntity.ofUser("dnedry"),
-            Arrays.asList(Grant.USER_FEED_READ, Grant.MESSAGE_READ)))
+            Arrays.asList(Grant.USER_FEED_READ, Grant.USER_FEED_WRITE, Grant.MESSAGE_READ)))
         .build());
 ```
 

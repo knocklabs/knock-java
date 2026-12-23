@@ -238,6 +238,47 @@ internal class UserTokensTest {
     }
 
     @Test
+    fun signUserTokenWithUserPreferenceAndObjectGrants() {
+        val token =
+            sign(
+                "user-1",
+                SignUserTokenOptions.builder()
+                    .signingKey(PEM)
+                    .addGrant(
+                        UserTokens.buildUserTokenGrant(
+                            TokenEntity.ofUser("user-1"),
+                            listOf(
+                                Grant.USER_READ,
+                                Grant.USER_WRITE,
+                                Grant.USER_FEED_WRITE,
+                                Grant.USER_GUIDE_READ,
+                                Grant.USER_GUIDE_WRITE,
+                                Grant.PREFERENCES_READ,
+                                Grant.PREFERENCES_WRITE,
+                            ),
+                        )
+                    )
+                    .addGrant(
+                        UserTokens.buildUserTokenGrant(
+                            TokenEntity.ofObject("projects", "p1"),
+                            listOf(
+                                Grant.PREFERENCES_READ,
+                                Grant.PREFERENCES_WRITE,
+                                Grant.OBJECT_READ,
+                                Grant.OBJECT_WRITE,
+                            ),
+                        )
+                    )
+                    .build(),
+            )
+
+        assertThat(payload(token)["grants"].toString())
+            .isEqualTo(
+                """{"https://api.knock.app/v1/users/user-1":{"user/read":[],"user/write":[],"user/feed_write":[],"user/guide_read":[],"user/guide_write":[],"preferences/read":[],"preferences/write":[]},"https://api.knock.app/v1/objects/projects/p1":{"preferences/read":[],"preferences/write":[],"object/read":[],"object/write":[]}}"""
+            )
+    }
+
+    @Test
     fun signUserTokenWithGrantsVersion() {
         for (version in 1..2) {
             val options =
