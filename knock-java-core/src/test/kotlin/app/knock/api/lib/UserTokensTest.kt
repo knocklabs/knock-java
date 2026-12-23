@@ -223,6 +223,11 @@ internal class UserTokensTest {
                             listOf(
                                 Grant.MESSAGE_READ,
                                 Grant.MESSAGE_UPDATE,
+                                Grant.MESSAGE_DELETE,
+                                Grant.FEED_READ,
+                                Grant.FEED_UPDATE,
+                                Grant.GUIDE_READ,
+                                Grant.GUIDE_UPDATE,
                                 Grant.PREFERENCE_CENTER_READ,
                                 Grant.SCHEDULE_READ,
                             ),
@@ -233,7 +238,7 @@ internal class UserTokensTest {
 
         assertThat(payload(token)["grants"].toString())
             .isEqualTo(
-                """{"https://api.knock.app/v1/objects/${'$'}tenants/acme":{"slack/channels_write":[],"ms_teams/channels_write":[]},"https://api.knock.app/v1/users/user-1":{"message/read":[],"message/update":[],"preference_center/read":[],"schedule/read":[]}}"""
+                """{"https://api.knock.app/v1/objects/${'$'}tenants/acme":{"slack/channels_write":[],"ms_teams/channels_write":[]},"https://api.knock.app/v1/users/user-1":{"message/read":[],"message/update":[],"message/delete":[],"feed/read":[],"feed/update":[],"guide/read":[],"guide/update":[],"preference_center/read":[],"schedule/read":[]}}"""
             )
     }
 

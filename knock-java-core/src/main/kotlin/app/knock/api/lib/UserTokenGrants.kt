@@ -20,8 +20,13 @@ enum class Grant(val value: String) {
     PREFERENCES_WRITE("preferences/write"),
     OBJECT_READ("object/read"),
     OBJECT_WRITE("object/write"),
+    FEED_READ("feed/read"),
+    FEED_UPDATE("feed/update"),
+    GUIDE_READ("guide/read"),
+    GUIDE_UPDATE("guide/update"),
     MESSAGE_READ("message/read"),
     MESSAGE_UPDATE("message/update"),
+    MESSAGE_DELETE("message/delete"),
     PREFERENCE_CENTER_READ("preference_center/read"),
     SCHEDULE_READ("schedule/read");
 
