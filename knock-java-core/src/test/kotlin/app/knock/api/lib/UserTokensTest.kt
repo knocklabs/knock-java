@@ -205,7 +205,7 @@ internal class UserTokensTest {
     }
 
     @Test
-    fun signUserTokenWithWriteMessageAndPreferenceCenterGrants() {
+    fun signUserTokenWithNewGrants() {
         val token =
             sign(
                 "user-1",
@@ -221,9 +221,10 @@ internal class UserTokensTest {
                         UserTokens.buildUserTokenGrant(
                             TokenEntity.ofUser("user-1"),
                             listOf(
-                                Grant.USER_MESSAGE_READ,
-                                Grant.USER_MESSAGE_UPDATE,
-                                Grant.USER_PREFERENCE_CENTER_READ,
+                                Grant.MESSAGES_READ,
+                                Grant.MESSAGES_UPDATE,
+                                Grant.PREFERENCE_CENTER_READ,
+                                Grant.SCHEDULES_READ,
                             ),
                         )
                     )
@@ -232,7 +233,7 @@ internal class UserTokensTest {
 
         assertThat(payload(token)["grants"].toString())
             .isEqualTo(
-                """{"https://api.knock.app/v1/objects/${'$'}tenants/acme":{"slack/channels_write":[],"ms_teams/channels_write":[]},"https://api.knock.app/v1/users/user-1":{"user/message_read":[],"user/message_update":[],"user/preference_center_read":[]}}"""
+                """{"https://api.knock.app/v1/objects/${'$'}tenants/acme":{"slack/channels_write":[],"ms_teams/channels_write":[]},"https://api.knock.app/v1/users/user-1":{"messages/read":[],"messages/update":[],"preference_center/read":[],"schedules/read":[]}}"""
             )
     }
 
